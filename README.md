@@ -4,8 +4,17 @@
 React / TypeScript / Three.js / Dockview 前端，覆盖 2D/3D 装箱求解、专业工作台、人工装柜、
 参数/规则中心、Excel 货物导入、以及隔离的 Hybrid / 3D 求解实验体系。
 
-> 这是**源码仓库**，不是安装包。仓库不包含 EXE / MSI / 安装器，也不包含任何真实客户数据、
-> 客户名称、真实账号文件或生产数据库；客户规则仅以一个合成示例档案（`sample_customer_profile.json`）示范。
+## 下载与安装（Windows 免安装包）
+
+在 [Releases](https://github.com/xi-0517/simple-packing-fusion/releases/latest) 下载
+`SimplePackingFusion-Windows-Portable.zip`：
+
+1. 解压到任意目录（如 `D:/SPF`），双击 `启动.bat`；
+2. 启动器会拉起本地服务并自动打开浏览器（默认 http://127.0.0.1:8020/，端口被占用时自动顺延）；
+3. 默认账号：`admin@spf.local` / `Spf@2026`（管理员），`packer@spf.local` / `Spf@2026`（操作员），
+   首次登录后建议修改密码；
+4. 数据保存在解压目录的 `data/` 下，关闭窗口即退出；包内已含 Python 运行时与前端构建产物，
+   目标电脑无需安装 Python / Node，也无需联网。
 
 ## 能力概览
 
@@ -30,13 +39,13 @@ backend/            FastAPI 应用（app/）、测试（tests/）、依赖清单
 experiments/        独立实验求解体系（非生产权威）
 frontend/           Vite + React + TypeScript 前端（src/、tests/、scripts/）
 configs/            示例配置（examples/：环境变量与账号文件示例）
-scripts/            开发启动器与运维辅助脚本（非安装器）
+scripts/            开发启动器与运维辅助脚本
 docs/               架构、开发、环境、API、测试、变更、路线图、来源映射
 tests/              跨模块/集成测试占位
 .github/workflows/  CI 工作流
 ```
 
-## 快速开始（开发）
+## 从源码运行（开发）
 
 前置：Python 3.11+（已在 3.13 环境验证）、Node.js >= 22.6（推荐 23.6+）。
 
@@ -76,21 +85,8 @@ cd frontend && PW_USER=<账号> PW_PASSWORD=<密码> npx playwright test
 
 当前测试结果与未覆盖项记录在 [docs/TESTING.md](docs/TESTING.md)。
 
-## 示例数据说明
-
-仓库内所有示例数据均为虚构合成，不来自任何真实客户或真实订单：
-
-- `backend/app/resources/sample_customer_profile.json`（示例贸易有限公司 / DEMO TRADING CO., LTD.）
-  是合成示例档案，用于演示客户级规则、重量口径与堆码策略的结构；
-- `backend/tests/fixtures/`、`frontend/tests/fixtures/` 下的夹具与 `backend/app/api/hybrid_solver.py`
-  内置货盘均为合成样例（件数、尺寸、重量均为构造值）；
-- `backend/app/resources/scenario_registry.json` 为空场景注册表，不内置任何客户场景。
-
 ## 当前限制与已知边界
 
-- **仅源码与合成示例**：不含真实客户档案、客户场景、原始箱单样本、生产数据库或账号文件。
-  依赖本地样本的回归用例在样本缺失时会以 `xfail` / `skip` 显式标记，不会伪造通过（见
-  [docs/TESTING.md](docs/TESTING.md) 与 `backend/tests/fixtures/REQUIRED_SAMPLES.md`）。
 - **单机部署**：持久化使用 SQLite（主库与实验库分离）；无自助注册与密码找回，账号由管理员通过
   `accounts.json`（模板见 `configs/examples/accounts.example.json`）与 `scripts/hash_password.py` 维护。
 - **默认访问控制较严**：`SPF_STRICT_MODULE_ACCESS` 默认为 `true`，未携带有效 token 的正式业务请求返回 401；
