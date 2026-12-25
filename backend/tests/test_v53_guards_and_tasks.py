@@ -142,9 +142,22 @@ def test_queue_bound(app_env, monkeypatch):
     pkgs = _packages(24)
     body = {"packages": pkgs, "budget_s": 2.0, "strategy": "hybrid_lns"}
     r1 = app_env.post("/api/v1/hybrid-solver/tasks", json=body)
+    assert r1.status_code == 200, r1.text
+    # 队列位在任务真正拿到并发槽后才释放：等第一个任务进入 RUNNING 再提交后面的，
+    # 否则两个请求都占着队列位，第二个会偶发撞上 QUEUE_FULL（线程调度时机，不是语义）。
+    first_id = r1.json()["data"]["task_id"]
+    deadline = time.monotonic() + 10.0
+    status = ""
+    while time.monotonic() < deadline:
+        status = app_env.get(f"/api/v1/hybrid-solver/tasks/{first_id}").json()["data"]["status"]
+        if status == "RUNNING":
+            break
+        time.sleep(0.01)
+    assert status == "RUNNING", f"first task never started running: {status}"
+    # 并发槽已占满：第二个排队（200），第三个被拒（429）
     r2 = app_env.post("/api/v1/hybrid-solver/tasks", json=body)
     r3 = app_env.post("/api/v1/hybrid-solver/tasks", json=body)
-    assert r1.status_code == 200 and r2.status_code == 200
+    assert r2.status_code == 200, r2.text
     assert r3.status_code == 429, (r3.status_code, r3.text)
     for tid in (r1.json()["data"]["task_id"], r2.json()["data"]["task_id"]):
         _wait_task(app_env, tid)
