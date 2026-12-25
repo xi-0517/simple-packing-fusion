@@ -177,9 +177,24 @@ def test_concurrency_limit(app_env, monkeypatch):
     import app.api.hybrid_tasks as ht
     monkeypatch.setattr(ht, "REGISTRY", task_guard.REGISTRY)
     monkeypatch.setattr(ht, "LIMITS", tight)
+    first = app_env.post("/api/v1/hybrid-solver/tasks", json={
+        "packages": _packages(24), "budget_s": 2.0})
+    assert first.status_code == 200, first.text
+    first_id = first.json()["data"]["task_id"]
+    # 队列位在任务真正拿到并发槽后才释放。等第一个任务进入 RUNNING 再提交第二个，
+    # 否则两个请求都在队列里，第二个会撞上"队列已满"而 429——那只是线程调度时机
+    # 的偶发失败，不是并发上限语义。
+    deadline = time.monotonic() + 10.0
+    status = ""
+    while time.monotonic() < deadline:
+        status = app_env.get(f"/api/v1/hybrid-solver/tasks/{first_id}").json()["data"]["status"]
+        if status == "RUNNING":
+            break
+        time.sleep(0.01)
+    assert status == "RUNNING", f"first task never started running: {status}"
+    # 并发槽已占满：第二个进队列（200）
     assert app_env.post("/api/v1/hybrid-solver/tasks", json={
         "packages": _packages(24), "budget_s": 2.0}).status_code == 200
-    assert app_env.post("/api/v1/hybrid-solver/tasks", json={
-        "packages": _packages(24), "budget_s": 2.0}).status_code == 200
+    # 队列也满了：第三个被拒绝（429）
     assert app_env.post("/api/v1/hybrid-solver/tasks", json={
         "packages": _packages(24), "budget_s": 2.0}).status_code == 429
