@@ -27,8 +27,10 @@ jobs:
       - name: Install CJK fonts (PDF report tests)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-cjk
-          FONT="$(fc-list :lang=zh file | head -n1 | cut -d: -f1 | xargs)"
+          # 单文件 TrueType 中文字体：PyMuPDF 可正确提取文本并做字体子集化（TTC/OTC 集合字体不行）
+          sudo apt-get install -y -qq fonts-droid-fallback fonts-wqy-zenhei
+          FONT="$(find /usr/share/fonts -name 'DroidSansFallback*.ttf' | head -n1)"
+          if [ -z "$FONT" ]; then FONT="$(fc-list :lang=zh file | head -n1 | cut -d: -f1 | xargs)"; fi
           if [ -n "$FONT" ]; then echo "SPF_CJK_FONT=$FONT" >> "$GITHUB_ENV"; fi
           echo "CJK font: $FONT"
       - name: Run pytest

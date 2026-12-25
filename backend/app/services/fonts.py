@@ -61,6 +61,8 @@ _FONT_GLOBS: tuple[str, ...] = (
     "**/SourceHanSans*.ttc",
     "**/SourceHanSans*.otf",
     "**/wqy-*.ttc",
+    "**/wqy-*.ttf",
+    "**/DroidSansFallback*.ttf",
     "**/simhei.ttf",
     "**/msyh*.tt?",
 )
