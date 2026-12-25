@@ -146,8 +146,16 @@ def test_multi_bin_report_says_other_cabinets_are_not_captured(app_env):
 
 
 def test_capture_page_keeps_bytes_small(app_env):
-    """四张 320×200 JPEG 的报告仍应是几百 KB 级，不是几十 MB。"""
+    """四张 320×200 JPEG 的报告仍应是几百 KB 级，不是几十 MB。
+
+    体积小依赖于字体被**子集化**（只有单文件 TrueType 可以）；TTC/OTF 字体
+    会被整份嵌入，此时跳过该断言（见 ``app.services.fonts``）。
+    """
+    from app.services.fonts import find_cjk_font, is_subsettable_cjk_font
     from app.services.simple_packing.full_load.report_pdf import build_full_load_pdf
+
+    if not is_subsettable_cjk_font(find_cjk_font()):
+        pytest.skip(f"当前中文字体不可子集化: {find_cjk_font()!r}")
 
     result = _solve(app_env, TWO_PKGS, ["20GP"])
     images = {view: _jpeg() for view in ("iso", "top", "front", "side")}

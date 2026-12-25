@@ -10,9 +10,11 @@
   使用独立数据目录与实验数据库；不触碰正式端口 8000 与任何已有数据。
 - 未覆盖样本：`test_excel_cargo_import.py` 的两个示例真实版式样本用例因客户原文件不入库，
   以 `pytest.xfail("NOT_COVERED(REQ_SAMPLE)…")` 显式标记为预期失败，不伪造通过。
-- PDF 报告字体：Linux / CI 环境需先安装**单文件 TrueType** 中文字体（如 `fonts-droid-fallback` 的
-  `DroidSansFallbackFull.ttf`、`fonts-wqy-zenhei`）并设置 `SPF_CJK_FONT`，否则依赖真实中文字体的
-  PDF 报告用例会失败或出现提取异常（TTC/OTC 集合字体无法子集化；`app/services/fonts.py` 负责跨平台查找）。
+- PDF 报告字体：Linux / CI 环境需要任一完整的中文字体（`app/services/fonts.py` 会跨平台查找，
+  也可用 `SPF_CJK_FONT` 指定；工作流安装 `fonts-noto-cjk` 并导出该变量）。不同字体的文本提取
+  存在差异（不断行空格、兼容汉字、变体连字符等），由 `conftest.py` 的 PDF 文本规范化统一；
+  只有单文件 TrueType 字体可被 ReportLab 子集化，使用 TTC/OTF（如 Noto Sans CJK）时
+  两个"报告文件体积要小"的断言会自动跳过，其余报告用例照常执行。
 
 ### 测试分类
 
@@ -32,7 +34,7 @@
 | 运行 | 结果 | 说明 |
 | --- | --- | --- |
 | 全量后端（本地 Windows，含中文字体） | `1320 passed, 48 skipped, 178 xfailed, 9 warnings in 1063.89s`（exit 0） | 发布前最终验证；日志为本地文件，不随仓库分发 |
-| 全量后端（GitHub Actions，Ubuntu + Droid Sans Fallback） | 见 Actions 运行记录 | 工作流安装 `fonts-droid-fallback` 并设置 `SPF_CJK_FONT` 后执行同一命令 |
+| 全量后端（GitHub Actions，Ubuntu + Noto Sans CJK） | 见 Actions 运行记录 | 工作流安装 `fonts-noto-cjk` 并设置 `SPF_CJK_FONT` 后执行同一命令 |
 
 ### 已知根因修正记录
 

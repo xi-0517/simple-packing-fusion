@@ -160,13 +160,14 @@ def test_cubic_metre_glyph_is_not_printed_as_a_box():
 def test_inspector_treats_null_glyph_as_missing():
     """导出前那道缺字形闸门要能抓到 U+0000。
 
-    SimHei 缺字时 PyMuPDF 写的是码位 0，既不是 U+FFFD 也不是"□"；只查这两样
-    的闸门会放行一份画面上有方框的报告。
+    字体缺字时 PyMuPDF 写的是码位 0，既不是 U+FFFD 也不是"□"；只查这两样
+    的闸门会放行一份画面上有方框的报告。这里故意排一个私用区码位（任何常规
+    中文字体都没有这个字形），不依赖"SimHei 恰好没有 ³"这一款字体的特性。
     """
     doc = fitz.open()
     page = doc.new_page(width=300, height=80)
     page.insert_font(fontname="v351", fontfile=simhei_path())
-    page.insert_text((20, 40), "体积 m³", fontsize=14, fontname="v351")
+    page.insert_text((20, 40), "体积 \ue000", fontsize=14, fontname="v351")
     broken = doc.tobytes()
     doc.close()
     assert inspect_pdf(broken)["has_replacement_glyph"] is True

@@ -166,3 +166,58 @@ def pytest_runtest_makereport(item, call):
                 "NOT_COVERED(REQ_SAMPLE): external customer sample / analysis data "
                 "is not part of the source repository"
             )
+
+
+# ---------------------------------------------------------------------------
+# PDF 文本提取规范化（字体无关的断言基线）
+# ---------------------------------------------------------------------------
+# Windows 的 SimHei 会把空格 / 连字符 / 常用汉字映射为测试里断言的普通码位；
+# 其它中文字体（Noto Sans CJK、微软雅黑等）渲染正确，但 ToUnicode 表会把空格
+# 映射为 NBSP（U+00A0）、连字符映射为 U+2010/U+2011、间隔号映射为 U+2219，
+# 个别汉字映射为 CJK 兼容表意文字（U+F900-U+FAFF）或康熙部首（U+2E80-U+2FDF）。
+# 这里在提取文本时统一规范化，断言不再依赖 CI 具体装了哪款中文字体。
+_TEXT_REPLACEMENTS = str.maketrans({
+    "\u00a0": " ",
+    "\u2010": "-",
+    "\u2011": "-",
+    "\u2219": "·",
+    "\u2027": "·",
+    "\u30fb": "·",
+})
+
+
+def _normalize_pdf_text(text: str) -> str:
+    if not text or not isinstance(text, str):
+        return text
+    import unicodedata
+
+    out = []
+    for ch in text:
+        cp = ord(ch)
+        if 0xF900 <= cp <= 0xFAFF or 0x2E80 <= cp <= 0x2FDF:
+            ch = unicodedata.normalize("NFKC", ch) or ch
+        out.append(ch)
+    return "".join(out).translate(_TEXT_REPLACEMENTS)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _normalize_pdf_text_extraction():
+    try:
+        import fitz
+    except Exception:  # pragma: no cover - PyMuPDF 是测试硬依赖
+        yield
+        return
+    original = fitz.Page.get_text
+    if getattr(original, "_spf_normalized", False):
+        yield
+        return
+
+    def get_text(self, *args, **kwargs):
+        return _normalize_pdf_text(original(self, *args, **kwargs))
+
+    get_text._spf_normalized = True
+    fitz.Page.get_text = get_text
+    try:
+        yield
+    finally:
+        fitz.Page.get_text = original

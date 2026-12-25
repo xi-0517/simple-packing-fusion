@@ -105,3 +105,15 @@ def find_cjk_font() -> str | None:
         if os.path.isfile(candidate):
             return candidate
     return None
+
+
+def is_subsettable_cjk_font(path: str | None) -> bool:
+    """该字体能否被子集化嵌入（只有单文件 TrueType ``.ttf`` 可以）。
+
+    ReportLab 对 ``.ttc``（字体集合）与 ``.otf``（CFF 轮廓）不做子集化，整份
+    字体会被嵌入 PDF，十几 MB 的报告在邮件里会被退信。调用方据此决定是否
+    做"文件体积要小"这类断言，而不是硬依赖某一款 Windows 字体。
+    """
+    if not path:
+        return False
+    return Path(path).suffix.lower() == ".ttf"
