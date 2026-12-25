@@ -1,0 +1,36 @@
+{
+  "name": "simple-packing-fusion-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "node scripts/build.mjs",
+    "build:raw": "tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node scripts/run-tests.mjs",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@ant-design/icons": "6.0.1",
+    "@types/three": "^0.170.0",
+    "antd": "6.0.0",
+    "axios": "1.12.2",
+    "dockview-react": "^8.11.1",
+    "docx-preview": "^0.4.1",
+    "pdfjs-dist": "^6.4.299",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "^0.170.0",
+    "xlsx": "^0.18.5",
+    "zustand": "5.0.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@types/react": "18.3.24",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "5.0.4",
+    "typescript": "5.9.2",
+    "vite": "7.1.7"
+  }
+}

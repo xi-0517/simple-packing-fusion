@@ -1,0 +1,280 @@
+/*
+ * Stage 0.5 — Design System 2.0 落地样式
+ * 仅新增类与使用 Token 的覆盖，不删除任何既有规则。
+ * 作用域：工作台外壳 + 首页 + 偏好面板。业务页内部样式保持原样，避免回归。
+ */
+
+/* ---------- 工作台外壳：三层空间、精细阴影、深色沉浸主题 ---------- */
+.app-layout { background: var(--ds-layer-base); color: var(--ds-text-primary); }
+.app-sider {
+  background: linear-gradient(168deg, #18304f 0%, var(--ds-navy) 48%, #0f1e33 100%) !important;
+  box-shadow: 4px 0 24px rgba(8, 32, 59, .12) !important;
+}
+.app-header {
+  background: color-mix(in srgb, var(--ds-layer-surface) 92%, transparent);
+  border-bottom: 1px solid var(--ds-border);
+  backdrop-filter: blur(8px);
+}
+.app-content { color: var(--ds-text-primary); }
+.brand-mark {
+  background: linear-gradient(140deg, var(--ds-brand-light), var(--ds-brand));
+  box-shadow: var(--ds-shadow-2);
+}
+.brand-copy span { color: #92a7bf; }
+.sider-status-dot { background: var(--ds-state-pass); box-shadow: 0 0 0 4px rgba(46,158,91,.14); }
+
+:root[data-v3-theme="dark"] .app-header .ant-typography-secondary,
+:root[data-v3-theme="dark"] .app-header .ant-typography { color: var(--ds-text-secondary) !important; }
+:root[data-v3-theme="dark"] .ant-card,
+:root[data-v3-theme="dark"] .ant-table-wrapper,
+:root[data-v3-theme="dark"] .ant-statistic { color: var(--ds-text-primary); }
+:root[data-v3-theme="dark"] .ant-card-head { border-bottom-color: var(--ds-divider); }
+:root[data-v3-theme="dark"] .app-content { background: var(--ds-layer-base); }
+:root[data-v3-theme="dark"] .footer-note { color: var(--ds-text-muted); }
+
+/* ---------- 首页 ---------- */
+.v3-home { display: flex; flex-direction: column; gap: var(--ds-space-6); }
+
+.v3-home__hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-8) var(--ds-space-8);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  background:
+    radial-gradient(760px 280px at 88% -20%, rgba(36,107,206,.18), transparent 70%),
+    linear-gradient(135deg, var(--ds-layer-raised), var(--ds-layer-surface));
+  box-shadow: var(--ds-shadow-2);
+  overflow: hidden;
+}
+.v3-home__hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(36,107,206,.045) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(36,107,206,.045) 1px, transparent 1px);
+  background-size: 28px 28px; opacity: .5;
+}
+.v3-home__hero-copy, .v3-home__hero-meta { position: relative; z-index: 1; }
+.v3-home__eyebrow {
+  font-size: var(--ds-fs-caption); letter-spacing: 2.4px; font-weight: 700;
+  color: var(--ds-brand); margin-bottom: var(--ds-space-3);
+}
+.v3-home__title { margin: 0 0 var(--ds-space-3) !important; font-size: var(--ds-fs-hero) !important; letter-spacing: -.6px; }
+.v3-home__lede { max-width: 720px; color: var(--ds-text-secondary) !important; font-size: var(--ds-fs-body); margin-bottom: var(--ds-space-5) !important; }
+.v3-home__hero-meta {
+  display: flex; flex-direction: column; gap: var(--ds-space-3);
+  padding: var(--ds-space-5);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: color-mix(in srgb, var(--ds-layer-base) 72%, transparent);
+}
+.v3-home__meta-row { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-3); font-size: var(--ds-fs-small); }
+.v3-home__meta-row .ant-typography-secondary { font-size: var(--ds-fs-small); }
+
+.v3-home__stats .v3-home__stat { border: 1px solid var(--ds-border); box-shadow: var(--ds-shadow-1); border-radius: var(--ds-radius-md); }
+.v3-home__stats .ant-statistic-title { font-size: var(--ds-fs-small); color: var(--ds-text-secondary); }
+.v3-home__stats .ant-statistic-content { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+.v3-home__card { border: 1px solid var(--ds-border); box-shadow: var(--ds-shadow-1); border-radius: var(--ds-radius-md); }
+.v3-home__entry {
+  display: flex; align-items: center; gap: var(--ds-space-3);
+  width: 100%; text-align: left; cursor: pointer;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-layer-surface);
+  transition: border-color var(--ds-motion-fast) var(--ds-motion-ease),
+              box-shadow var(--ds-motion-fast) var(--ds-motion-ease),
+              transform var(--ds-motion-fast) var(--ds-motion-ease);
+}
+.v3-home__entry:hover { border-color: var(--ds-brand); box-shadow: var(--ds-shadow-2); transform: translateY(-1px); }
+.v3-home__entry:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
+.v3-home__entry-icon {
+  flex: 0 0 38px; height: 38px; display: grid; place-items: center;
+  border-radius: var(--ds-radius-sm); font-size: 17px;
+  color: var(--ds-brand); background: color-mix(in srgb, var(--ds-brand) 10%, transparent);
+}
+.v3-home__entry--secondary .v3-home__entry-icon { color: var(--ds-graphite); background: var(--ds-layer-sunken); }
+.v3-home__entry-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.v3-home__entry-body strong { font-size: var(--ds-fs-body); color: var(--ds-text-primary); }
+.v3-home__entry-body span { font-size: var(--ds-fs-caption); color: var(--ds-text-secondary); }
+.v3-home__entry-arrow { color: var(--ds-text-muted); font-size: 12px; }
+
+.v3-home__recent { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.v3-home__recent-item {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-3);
+  padding: var(--ds-space-2) 0; border-bottom: 1px solid var(--ds-divider);
+}
+.v3-home__recent-item:last-child { border-bottom: 0; }
+.v3-home__recent-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.v3-home__recent-main .ant-typography-secondary { font-size: var(--ds-fs-caption); }
+
+/* ---------- 偏好面板 ---------- */
+.v3-prefs { min-width: 230px; display: flex; flex-direction: column; gap: var(--ds-space-3); }
+.v3-prefs__row { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-4); font-size: var(--ds-fs-small); color: var(--ds-text-primary); }
+.v3-prefs__row--stack { flex-direction: column; align-items: stretch; gap: 0; }
+.v3-prefs__row--stack .ant-slider { margin: 6px 6px 2px; }
+
+@media (max-width: 1080px) {
+  .v3-home__hero { grid-template-columns: 1fr; padding: var(--ds-space-6); }
+}
+@media (max-width: 640px) {
+  .v3-home__hero { padding: var(--ds-space-4); }
+  .v3-home__title { font-size: 22px !important; }
+}
+
+/* ---------- UI V3.1 P0-01：全局导航紧凑模式 ---------- */
+/* 顶栏展开/收起按钮：桌面显示；手机端已有抽屉 trigger，隐藏本按钮避免重复。 */
+.app-nav-collapse { display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 767px) {
+  .app-nav-collapse { display: none !important; }
+}
+/* 折叠态（AntD 自动加 .ant-layout-sider-collapsed）：隐藏品牌文字与状态栏文字，
+   只留图标；菜单项名仍在 DOM/title 中，getByRole('menuitem',{name}) 仍可解析。 */
+.app-sider.ant-layout-sider-collapsed .brand { padding: 20px 16px; justify-content: center; }
+.app-sider.ant-layout-sider-collapsed .brand-copy { display: none; }
+.app-sider.ant-layout-sider-collapsed .sider-footer span { display: none; }
+.app-sider.ant-layout-sider-collapsed .sider-footer { left: 50%; transform: translateX(-50%); }
+/* 折叠宽度与断点由 App.tsx 的 collapsedWidth=72 控制；这里只收紧菜单内边距。 */
+.app-sider.ant-layout-sider-collapsed .ant-menu { padding: 8px 6px; }
+
+/* ---------- 智能装箱工作站 · 四模式入口 ---------- */
+.packing-mode-overview { margin-bottom: 12px; }
+.packing-mode-card {
+  height: 100%;
+  border: 1px solid var(--ds-divider);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.packing-mode-card--active {
+  border-color: var(--ds-brand-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ds-brand-primary) 20%, transparent);
+}
+.packing-mode-card .ant-card-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 12px;
+}
+.packing-mode-card__code {
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #fff;
+  background: var(--ds-brand-primary);
+}
+.packing-mode-card--secondary .packing-mode-card__code { background: #64748b; }
+.packing-mode-card__body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.packing-mode-card__body strong { font-size: 13px; color: var(--ds-text-primary); }
+.packing-mode-card__body span { font-size: 11px; line-height: 1.4; color: var(--ds-text-secondary); }
+.packing-mode-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  margin-top: var(--ds-space-2);
+  padding-top: var(--ds-space-2);
+  border-top: 1px solid var(--ds-divider);
+}
+.packing-mode-tools .ant-typography-secondary { font-size: 11px; }
+.packing-mode-tool--active.ant-btn-link { font-weight: 500; }
+/* UI V3.2 P1-01：统一导出中心分组 */
+.sp-export-group { padding: 2px 0; }
+.sp-export-group > .ant-typography { color: #1f2d3d; font-size: 13px; }
+/* UI V3.1 P1-01：辅助工具按业务阶段分组的标签与提示 */
+.sp-tool-group-label { font-size: 11px; font-weight: 600; color: var(--ds-brand-primary); }
+.sp-tool-hint { font-size: 11px; }
+
+/* ---------- 首页 UI/UX 重构 V1.0：紧凑导入 / 手动录入 / 配置两区 / 主操作 ---------- */
+.sp-upload-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.sp-upload-compact__drop { flex: 1 1 320px; min-width: 0; }
+.sp-upload-compact__dragger.ant-upload-wrapper .ant-upload-drag {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: var(--ds-radius-md);
+}
+.sp-upload-compact__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-brand-primary);
+  color: #fff;
+  font-size: 17px;
+  line-height: 1;
+}
+.sp-upload-compact__title {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-text-primary);
+}
+.sp-upload-compact__hint {
+  display: block;
+  font-size: 11px;
+  color: var(--ds-text-secondary);
+}
+
+.sp-manual-cargo__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin-bottom: var(--ds-space-2);
+}
+.sp-manual-cargo__form {
+  padding: var(--ds-space-2);
+  margin-bottom: var(--ds-space-2);
+  border: 1px solid var(--ds-divider);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface);
+}
+
+.sp-config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-4);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .sp-config-grid { grid-template-columns: 1fr; }
+}
+.sp-config-panel { min-width: 0; }
+.sp-config-panel__title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ds-brand-primary);
+  margin-bottom: var(--ds-space-2);
+  padding-left: 8px;
+  border-left: 3px solid var(--ds-brand-primary);
+}
+.sp-primary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  margin-top: var(--ds-space-3);
+  padding: var(--ds-space-3);
+  border: 1px solid var(--ds-divider);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface);
+}
+.sp-primary-bar__lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+.sp-primary-bar__actions { flex-shrink: 0; }

@@ -1,0 +1,14 @@
+Simple Packing Fusion
+Copyright (c) 2026 Simple Packing Fusion contributors
+
+This repository is released under the MIT License (see LICENSE).
+
+It contains only synthetic example data (for example
+backend/app/resources/sample_customer_profile.json and the sanitized fixtures
+under backend/tests/fixtures/). No real customer names, customer profiles,
+customer scenarios, production databases or credentials are included.
+
+Third-party runtime dependencies (for example FastAPI, SQLAlchemy, Ant Design,
+React, Three.js, Dockview, PyMuPDF) remain under their respective licenses; see
+the package manifests (backend/requirements*.txt, frontend/package.json) and
+each dependency's own license text.

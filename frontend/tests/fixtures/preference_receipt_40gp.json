@@ -1,0 +1,882 @@
+{
+  "enabled": true,
+  "solver_executed": true,
+  "strategy_code": "N_LAYER_CONSTRAINT_AWARE",
+  "config": {
+    "version": 1,
+    "enabled": true,
+    "oversized_near_door": {
+      "enabled": true,
+      "package_ids": [
+        "ZZ-8"
+      ],
+      "tags": [
+        "OVERSIZED",
+        "OVERLENGTH"
+      ],
+      "length_threshold_mm": null,
+      "preferred_zone": "DOOR_ZONE",
+      "priority": "SOFT"
+    },
+    "bulky_first_inside": {
+      "enabled": true,
+      "package_ids": [
+        "LS-6"
+      ],
+      "tags": [
+        "BULKY"
+      ],
+      "volume_threshold_m3": null,
+      "loading_order": "FIRST",
+      "preferred_zone": "INNER_ZONE",
+      "priority": "SOFT"
+    },
+    "inspection_reserved_near_door": {
+      "enabled": true,
+      "reserved_package_ids": [
+        "ZY-18"
+      ],
+      "required_count": 1,
+      "loading_order": "LAST",
+      "preferred_zone": "DOOR_ZONE",
+      "keep_accessible": true,
+      "avoid_obstruction": true,
+      "avoid_top_load": true,
+      "priority": "SOFT"
+    },
+    "conflict_policy": "FLAG_AND_REQUIRE_MANUAL"
+  },
+  "axis": {
+    "x": "0=箱头(front) -> internal_length_mm=箱门(door)",
+    "y": "0=左壁 -> internal_width_mm=右壁",
+    "z": "0=箱底 -> internal_height_mm=箱顶",
+    "door_zone": "x+length 接近 internal_length_mm（箱门一侧）",
+    "inner_zone": "x 接近 0（箱头一侧的柜内深处）",
+    "source": "统一约定：x=0 为箱头，+x 指向箱门；y 为左右；z 为上下。依据 one_side.py:3、diagrams.py（俯视图「箱头在左，箱门在右」）、analysis_diagrams.py:124「箱门 / DOORS · x=L」。"
+  },
+  "zone_band_mm": 900.0,
+  "container_internal_length_mm": 11800.0,
+  "rules": {
+    "oversized_near_door": {
+      "enabled": true,
+      "matched_package_count": 1,
+      "satisfied_count": 1,
+      "fully_satisfied_count": 1,
+      "preferences": [
+        {
+          "rule": "oversized_near_door",
+          "cargo_id": "ZZ-8",
+          "physical_package_id": "ZZ-8",
+          "preferred_zone": "DOOR_ZONE",
+          "loading_order": null,
+          "placed": true,
+          "x_mm": 10680.0,
+          "length_mm": 1120.0,
+          "door_distance_mm": 0.0,
+          "inner_distance_mm": 10680.0,
+          "progress_to_door": 1.0,
+          "actual_zone": "DOOR_ZONE",
+          "zone_band_mm": 900.0,
+          "satisfied": true,
+          "reason": null
+        }
+      ]
+    },
+    "bulky_first_inside": {
+      "enabled": true,
+      "matched_package_count": 1,
+      "satisfied_count": 0,
+      "fully_satisfied_count": 0,
+      "preferences": [
+        {
+          "rule": "bulky_first_inside",
+          "cargo_id": "LS-6",
+          "physical_package_id": "LS-6",
+          "preferred_zone": "INNER_ZONE",
+          "loading_order": "FIRST",
+          "placed": true,
+          "x_mm": 930.0,
+          "length_mm": 1060.0,
+          "door_distance_mm": 9810.0,
+          "inner_distance_mm": 930.0,
+          "progress_to_door": 0.168644,
+          "actual_zone": "MIDDLE_ZONE",
+          "zone_band_mm": 900.0,
+          "satisfied": false,
+          "reason": "PREFERENCE_NOT_MET_INNER_SIDE"
+        }
+      ]
+    },
+    "inspection_reserved_near_door": {
+      "enabled": true,
+      "matched_package_count": 1,
+      "satisfied_count": 0,
+      "fully_satisfied_count": 0,
+      "preferences": [
+        {
+          "rule": "inspection_reserved_near_door",
+          "cargo_id": "ZY-18",
+          "physical_package_id": "ZY-18",
+          "preferred_zone": "DOOR_ZONE",
+          "loading_order": "LAST",
+          "placed": true,
+          "x_mm": 6970.0,
+          "length_mm": 830.0,
+          "door_distance_mm": 4000.0,
+          "inner_distance_mm": 6970.0,
+          "progress_to_door": 0.661017,
+          "actual_zone": "MIDDLE_ZONE",
+          "zone_band_mm": 900.0,
+          "satisfied": false,
+          "reason": "PREFERENCE_NOT_MET_DOOR_SIDE",
+          "blocked_by_cargo_ids": [
+            "ZY-11",
+            "ZY-14",
+            "ZY-3",
+            "ZY-7"
+          ],
+          "topped_by_cargo_ids": [],
+          "accessible": false,
+          "avoid_obstruction_met": false,
+          "avoid_top_load_met": true,
+          "preference_fully_met": false
+        }
+      ]
+    }
+  },
+  "conflicted_package_ids": [],
+  "findings": [
+    {
+      "code": "AUTO_SIZE_CLASSIFICATION_DISABLED",
+      "package_ids": [],
+      "rules": [
+        "oversized_near_door"
+      ],
+      "reason": "未配置 length_threshold_mm，不自动猜测大件/超长货。",
+      "resolution": "请指定尺寸阈值或显式 CargoPackage ID。"
+    },
+    {
+      "code": "AUTO_VOLUME_CLASSIFICATION_DISABLED",
+      "package_ids": [],
+      "rules": [
+        "bulky_first_inside"
+      ],
+      "reason": "未配置 volume_threshold_m3，不自动猜测大体积货物。",
+      "resolution": "请指定体积阈值、可靠尺寸或显式 CargoPackage ID。"
+    },
+    {
+      "code": "DOOR_ZONE_CONTENTION_REVIEW_REQUIRED",
+      "package_ids": [
+        "ZY-18",
+        "ZZ-8"
+      ],
+      "rules": [
+        "inspection_reserved_near_door",
+        "oversized_near_door"
+      ],
+      "reason": "多件货物同时要求门口区域，存在资源竞争；未核算门口可用空间。",
+      "resolution": "人工复核门口尺寸、可接近性与强制安全约束后再执行。"
+    },
+    {
+      "code": "PREFERENCE_NOT_MET_INNER_SIDE",
+      "package_ids": [
+        "LS-6"
+      ],
+      "rules": [
+        "bulky_first_inside"
+      ],
+      "reason": "LS-6 距箱头 930.0 mm，未落入柜内深处带 900.0 mm 内。",
+      "resolution": "软偏好未满足，几何/安全约束优先；可调整其它规则或人工复核后另行安排。"
+    },
+    {
+      "code": "PREFERENCE_NOT_MET_DOOR_SIDE",
+      "package_ids": [
+        "ZY-18"
+      ],
+      "rules": [
+        "inspection_reserved_near_door"
+      ],
+      "reason": "门口方向被 ZY-11、ZY-14、ZY-3、ZY-7 遮挡；距箱门 4000.0 mm",
+      "resolution": "门口空间或叠放关系不允许，属软偏好未满足；不得为此违反尺寸、承压或重量规则。可考虑减少验货预留件数或指定其它货物。"
+    },
+    {
+      "code": "DOOR_ZONE_CONTENTION_REVIEW_REQUIRED",
+      "package_ids": [
+        "ZY-18",
+        "ZZ-8"
+      ],
+      "rules": [
+        "inspection_reserved_near_door",
+        "oversized_near_door"
+      ],
+      "reason": "大件/超长货与验货预留货同时要求门口区域，存在门口资源竞争。",
+      "resolution": "人工复核门口可用长度与可接近性，必要时指定取舍；本轮未改动摆放。"
+    }
+  ],
+  "validation_issues": [],
+  "recommended_loading_sequence": {
+    "basis": "在 plan.loading_order（箱头→箱门、支撑件先于被支撑件）之上，按偏好把大体积货前移、验货货后置；同一批内保持原顺序。",
+    "dynamic_loading_simulation_executed": false,
+    "solver_position_preference_executed": true,
+    "sequence": [
+      {
+        "sequence": 1,
+        "cargo_id": "LS-6",
+        "x": 930.0,
+        "y": 1150.0,
+        "z": 1320.0,
+        "tier": 2,
+        "support_below": [
+          "LS-5"
+        ],
+        "mass_kg": 890.0,
+        "preference_order": "FIRST"
+      },
+      {
+        "sequence": 2,
+        "cargo_id": "ZY-15",
+        "x": 30.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 1100.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 3,
+        "cargo_id": "ZY-37",
+        "x": 30.0,
+        "y": 30.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-15"
+        ],
+        "mass_kg": 1000.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 4,
+        "cargo_id": "ZY-13",
+        "x": 30.0,
+        "y": 1030.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 835.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 5,
+        "cargo_id": "ZY-12",
+        "x": 30.0,
+        "y": 1030.0,
+        "z": 950.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-13"
+        ],
+        "mass_kg": 739.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 6,
+        "cargo_id": "ZZ-9",
+        "x": 55.0,
+        "y": 1080.0,
+        "z": 1600.0,
+        "tier": 2,
+        "support_below": [
+          "ZY-12"
+        ],
+        "mass_kg": 588.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 7,
+        "cargo_id": "ZZ-7",
+        "x": 120.0,
+        "y": 205.0,
+        "z": 1740.0,
+        "tier": 2,
+        "support_below": [
+          "ZY-37"
+        ],
+        "mass_kg": 600.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 8,
+        "cargo_id": "LS-1",
+        "x": 930.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 890.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 9,
+        "cargo_id": "LS-2",
+        "x": 930.0,
+        "y": 30.0,
+        "z": 660.0,
+        "tier": 1,
+        "support_below": [
+          "LS-1"
+        ],
+        "mass_kg": 890.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 10,
+        "cargo_id": "LS-3",
+        "x": 930.0,
+        "y": 30.0,
+        "z": 1320.0,
+        "tier": 2,
+        "support_below": [
+          "LS-2"
+        ],
+        "mass_kg": 890.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 11,
+        "cargo_id": "LS-4",
+        "x": 930.0,
+        "y": 1150.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 890.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 12,
+        "cargo_id": "LS-5",
+        "x": 930.0,
+        "y": 1150.0,
+        "z": 660.0,
+        "tier": 1,
+        "support_below": [
+          "LS-4"
+        ],
+        "mass_kg": 890.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 13,
+        "cargo_id": "ZY-38",
+        "x": 1990.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 1000.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 14,
+        "cargo_id": "ZZ-3",
+        "x": 1990.0,
+        "y": 30.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-38"
+        ],
+        "mass_kg": 1000.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 15,
+        "cargo_id": "ZZ-4",
+        "x": 1990.0,
+        "y": 1030.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 1000.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 16,
+        "cargo_id": "ZZ-5",
+        "x": 1990.0,
+        "y": 1030.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZZ-4"
+        ],
+        "mass_kg": 1000.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 17,
+        "cargo_id": "ZZ-6",
+        "x": 2820.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 855.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 18,
+        "cargo_id": "ZY-17",
+        "x": 2820.0,
+        "y": 30.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZZ-6"
+        ],
+        "mass_kg": 823.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 19,
+        "cargo_id": "ZZ-1",
+        "x": 2820.0,
+        "y": 1030.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 664.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 20,
+        "cargo_id": "ZZ-2",
+        "x": 2820.0,
+        "y": 1030.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZZ-1"
+        ],
+        "mass_kg": 588.6,
+        "preference_order": null
+      },
+      {
+        "sequence": 21,
+        "cargo_id": "ZY-19",
+        "x": 3650.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 580.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 22,
+        "cargo_id": "ZY-20",
+        "x": 3650.0,
+        "y": 30.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-19"
+        ],
+        "mass_kg": 580.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 23,
+        "cargo_id": "ZY-21",
+        "x": 3650.0,
+        "y": 1030.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 580.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 24,
+        "cargo_id": "ZY-22",
+        "x": 3650.0,
+        "y": 1030.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-21"
+        ],
+        "mass_kg": 580.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 25,
+        "cargo_id": "ZY-31",
+        "x": 4480.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 562.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 26,
+        "cargo_id": "ZY-32",
+        "x": 4480.0,
+        "y": 30.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-31"
+        ],
+        "mass_kg": 562.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 27,
+        "cargo_id": "ZY-33",
+        "x": 4480.0,
+        "y": 1030.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 562.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 28,
+        "cargo_id": "ZY-34",
+        "x": 4480.0,
+        "y": 1030.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-33"
+        ],
+        "mass_kg": 562.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 29,
+        "cargo_id": "ZY-35",
+        "x": 5310.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 562.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 30,
+        "cargo_id": "ZY-36",
+        "x": 5310.0,
+        "y": 30.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-35"
+        ],
+        "mass_kg": 562.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 31,
+        "cargo_id": "ZY-16",
+        "x": 5310.0,
+        "y": 1030.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 520.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 32,
+        "cargo_id": "ZY-23",
+        "x": 5310.0,
+        "y": 1030.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-16"
+        ],
+        "mass_kg": 448.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 33,
+        "cargo_id": "ZY-24",
+        "x": 6140.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 448.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 34,
+        "cargo_id": "ZY-25",
+        "x": 6140.0,
+        "y": 30.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-24"
+        ],
+        "mass_kg": 448.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 35,
+        "cargo_id": "ZY-26",
+        "x": 6140.0,
+        "y": 1030.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 448.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 36,
+        "cargo_id": "ZY-27",
+        "x": 6140.0,
+        "y": 1030.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-26"
+        ],
+        "mass_kg": 448.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 37,
+        "cargo_id": "ZY-28",
+        "x": 6970.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 448.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 38,
+        "cargo_id": "ZY-29",
+        "x": 6970.0,
+        "y": 30.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-28"
+        ],
+        "mass_kg": 448.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 39,
+        "cargo_id": "ZY-30",
+        "x": 6970.0,
+        "y": 1030.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 448.5,
+        "preference_order": null
+      },
+      {
+        "sequence": 40,
+        "cargo_id": "ZY-1",
+        "x": 7800.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 520.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 41,
+        "cargo_id": "ZY-10",
+        "x": 7800.0,
+        "y": 30.0,
+        "z": 820.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-1"
+        ],
+        "mass_kg": 520.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 42,
+        "cargo_id": "ZY-2",
+        "x": 7800.0,
+        "y": 990.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 520.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 43,
+        "cargo_id": "ZY-3",
+        "x": 7800.0,
+        "y": 990.0,
+        "z": 820.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-2"
+        ],
+        "mass_kg": 520.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 44,
+        "cargo_id": "ZY-4",
+        "x": 8760.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 520.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 45,
+        "cargo_id": "ZY-5",
+        "x": 8760.0,
+        "y": 30.0,
+        "z": 820.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-4"
+        ],
+        "mass_kg": 520.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 46,
+        "cargo_id": "ZY-6",
+        "x": 8760.0,
+        "y": 990.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 520.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 47,
+        "cargo_id": "ZY-7",
+        "x": 8760.0,
+        "y": 990.0,
+        "z": 820.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-6"
+        ],
+        "mass_kg": 520.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 48,
+        "cargo_id": "ZY-8",
+        "x": 9720.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 520.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 49,
+        "cargo_id": "ZY-9",
+        "x": 9720.0,
+        "y": 30.0,
+        "z": 820.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-8"
+        ],
+        "mass_kg": 520.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 50,
+        "cargo_id": "LS-7",
+        "x": 9720.0,
+        "y": 1290.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 890.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 51,
+        "cargo_id": "ZY-11",
+        "x": 9830.0,
+        "y": 1370.0,
+        "z": 660.0,
+        "tier": 1,
+        "support_below": [
+          "LS-7"
+        ],
+        "mass_kg": 410.8,
+        "preference_order": null
+      },
+      {
+        "sequence": 52,
+        "cargo_id": "ZZ-8",
+        "x": 10680.0,
+        "y": 30.0,
+        "z": 0.0,
+        "tier": 0,
+        "support_below": [],
+        "mass_kg": 580.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 53,
+        "cargo_id": "ZY-14",
+        "x": 10790.0,
+        "y": 135.0,
+        "z": 820.0,
+        "tier": 1,
+        "support_below": [
+          "ZZ-8"
+        ],
+        "mass_kg": 364.0,
+        "preference_order": null
+      },
+      {
+        "sequence": 54,
+        "cargo_id": "ZY-18",
+        "x": 6970.0,
+        "y": 1030.0,
+        "z": 870.0,
+        "tier": 1,
+        "support_below": [
+          "ZY-30"
+        ],
+        "mass_kg": 189.0,
+        "preference_order": "LAST"
+      }
+    ]
+  },
+  "execution_scope": {
+    "solver_position_preference_executed": true,
+    "recommended_loading_sequence_generated": true,
+    "dynamic_loading_simulation_executed": false,
+    "hard_safety_rules_unchanged": true
+  }
+}

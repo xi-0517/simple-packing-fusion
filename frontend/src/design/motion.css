@@ -1,0 +1,176 @@
+/*
+ * Motion Design System (P3-V) — CSS layer.
+ *
+ * Durations / easings are provided by design/motion.ts through CSS custom
+ * properties (--motion-duration-*, --motion-ease-*).  Fallbacks below match the
+ * TS tokens so styles still render before the runtime installs the variables.
+ *
+ * Reduced motion: both the OS preference and the in-app switch
+ * (data-v3-reduce-motion="1") collapse durations to ~0 and disable looping
+ * animations.  No business information is ever conveyed by motion alone.
+ */
+
+:root {
+  --motion-duration-instant: 0ms;
+  --motion-duration-fast: 120ms;
+  --motion-duration-normal: 200ms;
+  --motion-duration-slow: 320ms;
+  --motion-duration-deliberate: 480ms;
+  --motion-duration-solve: 640ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+  --motion-ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1.15);
+  --motion-ease-linear: linear;
+  --motion-stagger: 24ms;
+  --motion-lift-scale: 1.04;
+}
+
+/* ---- page / panel transitions ---- */
+@keyframes spf-page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes spf-panel-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes spf-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes spf-scan {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+@keyframes spf-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+@keyframes spf-pop {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(46, 158, 91, 0.35); }
+  45% { transform: scale(var(--motion-lift-scale)); box-shadow: 0 0 0 6px rgba(46, 158, 91, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(46, 158, 91, 0); }
+}
+@keyframes spf-float-lift {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-2px) scale(var(--motion-lift-scale)); }
+}
+
+.page-transition {
+  animation: spf-page-in var(--motion-duration-slow) var(--motion-ease-decelerate) both;
+  will-change: opacity, transform;
+}
+.panel-transition {
+  animation: spf-panel-in var(--motion-duration-normal) var(--motion-ease-standard) both;
+}
+.panel-transition:nth-child(2) { animation-delay: var(--motion-stagger); }
+.panel-transition:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 2); }
+.panel-transition:nth-child(4) { animation-delay: calc(var(--motion-stagger) * 3); }
+
+/* ---- interaction feedback ---- */
+.motion-hover {
+  transition: transform var(--motion-duration-fast) var(--motion-ease-standard),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-standard),
+    border-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.motion-hover:hover {
+  transform: translateY(-2px) scale(var(--motion-lift-scale));
+  box-shadow: var(--ds-shadow-2, 0 6px 18px rgba(16, 26, 43, .1));
+}
+.motion-selected {
+  transition: box-shadow var(--motion-duration-normal) var(--motion-ease-emphasized),
+    border-color var(--motion-duration-normal) var(--motion-ease-emphasized);
+  border-color: var(--ds-brand, #246BCE) !important;
+  box-shadow: 0 0 0 2px rgba(36, 107, 206, 0.22);
+}
+.motion-dragging { transition: transform var(--motion-duration-fast) var(--motion-ease-decelerate); }
+.motion-rotating { transition: transform var(--motion-duration-slow) var(--motion-ease-emphasized); }
+.motion-gravity { transition: transform var(--motion-duration-deliberate) var(--motion-ease-decelerate); }
+
+/* ---- system / status feedback ---- */
+.motion-status-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 2px 10px; border-radius: 999px; font-size: 12px;
+  border: 1px solid var(--ds-border, #E2E9F2);
+  background: var(--ds-layer-surface, #fff);
+  transition: background var(--motion-duration-normal) var(--motion-ease-standard),
+    color var(--motion-duration-normal) var(--motion-ease-standard),
+    border-color var(--motion-duration-normal) var(--motion-ease-standard);
+}
+.motion-status-pill__dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--ds-state-idle, #8A97A8);
+  transition: background var(--motion-duration-normal) var(--motion-ease-standard);
+}
+.motion-status-pill__bar {
+  position: relative; height: 3px; width: 56px; border-radius: 2px; overflow: hidden;
+  background: rgba(36, 107, 206, 0.12);
+}
+.motion-status-pill__bar::after {
+  content: ""; position: absolute; inset: 0; width: 45%;
+  background: var(--ds-state-active, #246BCE); border-radius: 2px;
+}
+.motion-state-idle .motion-status-pill__dot { background: var(--ds-state-idle, #8A97A8); }
+.motion-state-loading .motion-status-pill__dot,
+.motion-state-solving .motion-status-pill__dot,
+.motion-state-validating .motion-status-pill__dot { background: var(--ds-state-active, #246BCE); }
+.motion-state-loading .motion-status-pill__bar::after,
+.motion-state-solving .motion-status-pill__bar::after,
+.motion-state-validating .motion-status-pill__bar::after {
+  animation: spf-scan var(--motion-duration-solve) var(--motion-ease-linear) infinite;
+}
+.motion-state-loading, .motion-state-solving { animation: spf-pulse var(--motion-duration-solve) var(--motion-ease-linear) infinite; }
+.motion-state-validating { animation: spf-pulse var(--motion-duration-normal) var(--motion-ease-standard) infinite; }
+.motion-state-success { animation: spf-pop var(--motion-duration-slow) var(--motion-ease-decelerate) 1; }
+.motion-state-success .motion-status-pill__dot { background: var(--ds-state-pass, #2E9E5B); }
+.motion-state-error { animation: spf-shake var(--motion-duration-fast) var(--motion-ease-accelerate) 1; }
+.motion-state-error .motion-status-pill__dot { background: var(--ds-state-violation, #D64545); }
+.motion-state-idle .motion-status-pill__bar::after { width: 0; }
+
+/* ---- scene loading skeleton ---- */
+.motion-scene-skeleton {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, rgba(243, 246, 250, 0.92), rgba(238, 243, 249, 0.85));
+  color: var(--ds-text-secondary, #526174); font-size: 12px; letter-spacing: 0.04em;
+  animation: spf-pulse var(--motion-duration-solve) var(--motion-ease-linear) 2;
+  pointer-events: none;
+}
+
+/* ---- reduced motion: OS preference or in-app switch ---- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+    --motion-duration-normal: 0ms;
+    --motion-duration-slow: 0ms;
+    --motion-duration-deliberate: 0ms;
+    --motion-duration-solve: 0ms;
+    --motion-stagger: 0ms;
+    --motion-lift-scale: 1;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-v3-reduce-motion="1"] {
+  --motion-duration-fast: 0ms;
+  --motion-duration-normal: 0ms;
+  --motion-duration-slow: 0ms;
+  --motion-duration-deliberate: 0ms;
+  --motion-duration-solve: 0ms;
+  --motion-stagger: 0ms;
+  --motion-lift-scale: 1;
+}
+html[data-v3-reduce-motion="1"] *,
+html[data-v3-reduce-motion="1"] *::before,
+html[data-v3-reduce-motion="1"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

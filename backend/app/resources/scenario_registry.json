@@ -1,0 +1,5 @@
+{
+  "registry_version": "2.1",
+  "note": "场景渲染的数据源登记表。仓库不内置客户场景；如需登记自己的合成场景，请把候选文件放入 resources/scenarios/ 并在此追加条目。",
+  "scenarios": []
+}

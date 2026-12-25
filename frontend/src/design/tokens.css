@@ -1,0 +1,128 @@
+/*
+ * Design System 2.0 — Premium Industrial Technology / Engineering CAD Workstation
+ * 简易智能装箱 V3.0 · Stage 0.5
+ *
+ * 单一 Token 来源。所有新建/改造 UI 必须使用本文件的变量，禁止硬编码颜色/间距/阴影。
+ * 语义变量按"用途"命名；状态色与业务状态一一对应，不用于装饰。
+ *
+ * 主题切换：在 <html> 上设置 data-v3-theme="light" | "dark"（默认 light，跟随系统可选）。
+ * 动效减量：在 <html> 上设置 data-v3-reduce-motion="1"。
+ * 辅助高亮强度：--ds-highlight-strength（0..1），由偏好设置注入。
+ * 场景网格：data-v3-grid="on" | "off"，三维场景读取（Stage 5 接线，本轮仅提供 Token）。
+ */
+
+:root {
+  /* ---- 品牌与基础色（任务书参考色值，原样落地） ---- */
+  --ds-brand: #246BCE;
+  --ds-brand-strong: #1857ad;
+  --ds-navy: #14263E;
+  --ds-bg-deep: #101A2B;
+  --ds-brand-light: #8DBFFF;
+  --ds-fog: #F3F6FA;
+  --ds-surface: #FFFFFF;
+  --ds-graphite: #526174;
+  --ds-gold: #E9B978;
+
+  /* ---- 功能状态色（独立定义，不与装饰共用） ---- */
+  --ds-state-pass: #2E9E5B;      /* GREEN 验证通过 */
+  --ds-state-pending: #C8901B;   /* YELLOW 待确认/证据不足 */
+  --ds-state-violation: #D64545; /* RED 硬性违规 */
+  --ds-state-active: #246BCE;    /* BLUE 进行中/当前选中 */
+  --ds-state-idle: #8A97A8;      /* GRAY 无数据/未执行 */
+
+  /* ---- 文本层级 ---- */
+  --ds-text-primary: #162438;
+  --ds-text-secondary: #526174;
+  --ds-text-muted: #8593A6;
+  --ds-text-inverse: #F3F6FA;
+
+  /* ---- 表面（三层空间：基础 / 承载 / 浮动） ---- */
+  --ds-layer-base: #F3F6FA;
+  --ds-layer-surface: #FFFFFF;
+  --ds-layer-raised: #FFFFFF;
+  --ds-layer-sunken: #EEF3F9;
+  --ds-border: #E2E9F2;
+  --ds-border-strong: #CBD6E5;
+  --ds-divider: #EDF1F6;
+
+  /* ---- 阴影：精细、分层、非全组件重阴影 ---- */
+  --ds-shadow-1: 0 1px 2px rgba(16, 26, 43, .04), 0 2px 8px rgba(16, 26, 43, .035);
+  --ds-shadow-2: 0 2px 6px rgba(16, 26, 43, .06), 0 10px 24px rgba(16, 26, 43, .06);
+  --ds-shadow-3: 0 12px 32px rgba(16, 26, 43, .12), 0 2px 8px rgba(16, 26, 43, .08);
+  --ds-highlight-strength: .16;
+
+  /* ---- 圆角：分级，不统一同值 ---- */
+  --ds-radius-sm: 6px;
+  --ds-radius-md: 10px;
+  --ds-radius-lg: 14px;
+  --ds-radius-pill: 999px;
+
+  /* ---- 间距节奏 ---- */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+  --ds-space-6: 24px;
+  --ds-space-8: 32px;
+  --ds-section-gap: 18px;
+
+  /* ---- 字体与数字对齐 ---- */
+  --ds-font: Inter, "Microsoft YaHei", "PingFang SC", sans-serif;
+  --ds-font-num: "Inter", "Microsoft YaHei", sans-serif;
+  --ds-fs-caption: 11px;
+  --ds-fs-small: 12px;
+  --ds-fs-body: 13px;
+  --ds-fs-subtitle: 15px;
+  --ds-fs-title: 20px;
+  --ds-fs-hero: 28px;
+  --ds-num-feature: tabular-nums;
+
+  /* ---- 动效：短而轻 ---- */
+  --ds-motion-fast: 120ms;
+  --ds-motion-base: 200ms;
+  --ds-motion-ease: cubic-bezier(.2, .8, .3, 1);
+}
+
+/* 深色沉浸式主题：仅作用于用户显式选择，避免整套业务界面被强制暗色。 */
+:root[data-v3-theme="dark"] {
+  --ds-text-primary: #E8EEF7;
+  --ds-text-secondary: #AAB8CC;
+  --ds-text-muted: #7D8CA3;
+  --ds-text-inverse: #101A2B;
+
+  --ds-layer-base: #101A2B;
+  --ds-layer-surface: #17263C;
+  --ds-layer-raised: #1C2E48;
+  --ds-layer-sunken: #0D1726;
+  --ds-border: #2A3D59;
+  --ds-border-strong: #3C5474;
+  --ds-divider: #233551;
+
+  --ds-shadow-1: 0 1px 2px rgba(0, 0, 0, .28);
+  --ds-shadow-2: 0 4px 14px rgba(0, 0, 0, .34);
+  --ds-shadow-3: 0 14px 36px rgba(0, 0, 0, .46);
+
+  --ds-brand: #5B9BEF;
+  --ds-brand-strong: #8DBFFF;
+}
+
+/* 动效减量：当用户设置或系统偏好时，收敛所有过渡与动画。 */
+:root[data-v3-reduce-motion="1"] *,
+:root[data-v3-reduce-motion="1"] *::before,
+:root[data-v3-reduce-motion="1"] *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+/* 数值与坐标稳定对齐：长宽高、重量、件数、装载率、阈值、XYZ。 */
+.ds-num { font-variant-numeric: var(--ds-num-feature); font-feature-settings: "tnum" 1; }

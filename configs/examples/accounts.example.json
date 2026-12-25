@@ -1,0 +1,46 @@
+{
+  "_comment": [
+    "Example accounts file for Simple Packing Fusion. Copy to backend/accounts.json.",
+    "Top-level key MUST be 'users'. Each entry is identified by 'email' (used as the login username).",
+    "password_hash uses PBKDF2-HMAC-SHA256: pbkdf2_sha256$<rounds>$<salt_b64>$<hash_b64>.",
+    "Generate a real hash with: python scripts/hash_password.py <password>",
+    "A plain 'password' (>= 8 chars) is accepted only when creating a NEW account and is hashed on sync.",
+    "Existing accounts keep their stored password hash; sync only refreshes display_name/role/modules/access_level.",
+    "Never commit a real accounts.json; it is listed in .gitignore."
+  ],
+  "users": [
+    {
+      "email": "admin@example.com",
+      "display_name": "管理员",
+      "role": "admin",
+      "password_hash": "REPLACE_WITH_GENERATED_HASH",
+      "modules": [
+        "simple-packing",
+        "loading",
+        "loading-experiments",
+        "excel",
+        "templates",
+        "customer-rules",
+        "history",
+        "accounts"
+      ],
+      "access_level": "write",
+      "must_change_password": true
+    },
+    {
+      "email": "operator@example.com",
+      "display_name": "装箱操作员",
+      "role": "sales",
+      "password_hash": "REPLACE_WITH_GENERATED_HASH",
+      "modules": [
+        "simple-packing",
+        "loading",
+        "excel",
+        "customer-rules",
+        "history"
+      ],
+      "access_level": "write",
+      "must_change_password": true
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "note": "简易装箱自定义柜型库。内置标准柜型仍以 container_specs._PROFILES 为唯一权威源，本文件只保存逐柜 user_override 参数，不覆盖内置规格。",
+  "containers": []
+}

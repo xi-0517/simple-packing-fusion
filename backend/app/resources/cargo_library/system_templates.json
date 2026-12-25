@@ -1,0 +1,163 @@
+{
+  "version": "cargo-lib-1.0",
+  "templates": [
+    {
+      "template_id": "sys::box",
+      "name": "标准纸箱",
+      "tier": "system",
+      "customer_id": null,
+      "type_id": "box",
+      "values": {
+        "length_mm": null,
+        "width_mm": null,
+        "height_mm": null,
+        "gross_weight_kg": null,
+        "quantity": 1,
+        "orientation_policy": "horizontal_90",
+        "stackable": true,
+        "top_load_status": "UNKNOWN"
+      },
+      "note": "仅基础几何，尺寸与承重需按实际箱单填写。",
+      "version": 1,
+      "enabled": true,
+      "created_at": "2026-11-25T00:00:00+00:00",
+      "updated_at": "2026-11-25T00:00:00+00:00"
+    },
+    {
+      "template_id": "sys::box",
+      "name": "普通木箱",
+      "tier": "system",
+      "customer_id": null,
+      "type_id": "box",
+      "values": {
+        "length_mm": null,
+        "width_mm": null,
+        "height_mm": null,
+        "gross_weight_kg": null,
+        "quantity": 1,
+        "orientation_policy": "fixed",
+        "stackable": true,
+        "top_load_status": "UNKNOWN"
+      },
+      "note": "默认仅原姿态；可否叠放需客户确认。",
+      "version": 1,
+      "enabled": true,
+      "created_at": "2026-11-25T00:00:00+00:00",
+      "updated_at": "2026-11-25T00:00:00+00:00"
+    },
+    {
+      "template_id": "sys::drum",
+      "name": "普通铁桶",
+      "tier": "system",
+      "customer_id": null,
+      "type_id": "drum",
+      "values": {
+        "diameter_mm": null,
+        "height_mm": null,
+        "gross_weight_kg": null,
+        "quantity": 1,
+        "upright_only": true,
+        "stackable": false,
+        "anti_roll_required": true,
+        "top_load_status": "UNKNOWN"
+      },
+      "note": "保守外接包络；防滚为提示，未进入碰撞计算。",
+      "version": 1,
+      "enabled": true,
+      "created_at": "2026-11-25T00:00:00+00:00",
+      "updated_at": "2026-11-25T00:00:00+00:00"
+    },
+    {
+      "template_id": "sys::drum",
+      "name": "可叠放空桶",
+      "tier": "system",
+      "customer_id": null,
+      "type_id": "drum",
+      "values": {
+        "diameter_mm": null,
+        "height_mm": null,
+        "gross_weight_kg": null,
+        "quantity": 1,
+        "upright_only": true,
+        "stackable": true,
+        "anti_roll_required": true,
+        "top_load_status": "UNKNOWN"
+      },
+      "note": "仅在客户确认承重后使用。",
+      "version": 1,
+      "enabled": true,
+      "created_at": "2026-11-25T00:00:00+00:00",
+      "updated_at": "2026-11-25T00:00:00+00:00"
+    },
+    {
+      "template_id": "sys::pallet",
+      "name": "标准木托盘",
+      "tier": "system",
+      "customer_id": null,
+      "type_id": "pallet",
+      "values": {
+        "pallet_length_mm": null,
+        "pallet_width_mm": null,
+        "pallet_height_mm": null,
+        "load_height_mm": null,
+        "pallet_weight_kg": null,
+        "load_weight_kg": null,
+        "quantity": 1,
+        "stackable": false,
+        "top_load_status": "UNKNOWN"
+      },
+      "note": "整体包络；叉孔/悬空未建模。",
+      "version": 1,
+      "enabled": true,
+      "created_at": "2026-11-25T00:00:00+00:00",
+      "updated_at": "2026-11-25T00:00:00+00:00"
+    },
+    {
+      "template_id": "sys::bar",
+      "name": "常见钢管",
+      "tier": "system",
+      "customer_id": null,
+      "type_id": "bar",
+      "values": {
+        "length_mm": null,
+        "section_shape": "circle",
+        "section_width_mm": null,
+        "gross_weight_kg": null,
+        "quantity": 1,
+        "orientation_policy": "fixed",
+        "dunnage_required": true,
+        "lashing_required": true,
+        "top_load_status": "UNKNOWN"
+      },
+      "note": "长条包络；垫木与绑扎为作业要求。",
+      "version": 1,
+      "enabled": true,
+      "created_at": "2026-11-25T00:00:00+00:00",
+      "updated_at": "2026-11-25T00:00:00+00:00"
+    },
+    {
+      "template_id": "sys::machine",
+      "name": "一般机械设备",
+      "tier": "system",
+      "customer_id": null,
+      "type_id": "machine",
+      "values": {
+        "length_mm": null,
+        "width_mm": null,
+        "height_mm": null,
+        "gross_weight_kg": null,
+        "quantity": 1,
+        "orientation_policy": "fixed",
+        "stackable": false,
+        "fixing_required": true,
+        "top_load_status": "UNKNOWN"
+      },
+      "note": "重心/吊装为数据记录，未做倾覆精确验证。",
+      "version": 1,
+      "enabled": true,
+      "created_at": "2026-11-25T00:00:00+00:00",
+      "updated_at": "2026-11-25T00:00:00+00:00"
+    }
+  ],
+  "history": {}
+}

@@ -1,0 +1,368 @@
+{
+  "name": "示例贸易",
+  "aliases": [
+    "示例客户",
+    "示例贸易",
+    "SampleCustomer",
+    "Demo"
+  ],
+  "defaults": {
+    "weight_semantics": {
+      "labeled_weight_is": "gross",
+      "fields": [
+        "line_net_weight",
+        "piece_net_weight"
+      ],
+      "header_markers": [
+        "N.W",
+        "N.W.",
+        "TOTAL.W",
+        "TOTAL W.",
+        "TOTAL WEIGHT"
+      ],
+      "detect_company_text": [
+        "示例贸易有限公司",
+        "DEMO TRADING CO., LTD."
+      ],
+      "basis_tag": "customer_rule_gross",
+      "_basis": "示例口径：示例贸易的箱单只有一列重量，表头示例为 N.W / TOTAL.W，实际填写逐件毛重（示例算式：20.0 KG/PC × 10 PCS = 200 kg/箱），没有逐箱净重。系统按毛重读取该列，原值不打折、不分摊。",
+      "_conflict": "示例冲突：表尾把同一数字标成 N.W.(KGS) 12,000.0，另声明 G.W.(KGS) 13,000.0；分柜 G.W. 小计 12,800.0。三个毛重互不相同，属示例源单据自身矛盾；系统三处全留、不平均、不分摊，交人工确认。",
+      "_scope": "只对示例贸易生效。其它客户仍按全局规则把 N.W / TOTAL.W 读作净重。"
+    },
+    "container_count": 3,
+    "container_types": [
+      "20GP",
+      "20GP",
+      "20GP"
+    ],
+    "default_strategy": "N_LAYER_CONSTRAINT_AWARE",
+    "max_stack_layers": 4,
+    "preferred_height_mm": 2100,
+    "hard_height_limit_mm": 2150,
+    "allow_rotation": true,
+    "enable_color_grouping": true,
+    "allow_container_auto_add": false,
+    "group_prefixes": [
+      "DLLS",
+      "LS",
+      "ZZ",
+      "ZY",
+      "XY",
+      "JS"
+    ],
+    "color_group_map": {
+      "rgb:FFFFFF00": "YELLOW",
+      "theme:5:0.8": "PEACH",
+      "__none__": "WHITE"
+    },
+    "color_initial_containers": {
+      "YELLOW": "C1",
+      "PEACH": "C2",
+      "WHITE": "C3"
+    },
+    "three_layer_preferred_height_mm": 2100,
+    "three_layer_hard_height_limit_mm": 2150,
+    "accept_fourth_container": true,
+    "stack_compatibility": {
+      "ZY": {
+        "allowed_with": [
+          "ZY",
+          "ZZ",
+          "LS"
+        ],
+        "exact_layers": 2
+      },
+      "ZZ": {
+        "allowed_with": [
+          "ZY",
+          "ZZ",
+          "LS"
+        ],
+        "max_layers": 2
+      },
+      "XY": {
+        "allowed_with": [
+          "XY"
+        ],
+        "min_layers": 2,
+        "max_layers": 3
+      },
+      "DLLS": {
+        "allowed_with": [
+          "DLLS"
+        ],
+        "min_layers": 2,
+        "max_layers": 4,
+        "four_layer_only_height_mm": 500
+      },
+      "JS": {
+        "allowed_with": [],
+        "max_layers": 1
+      },
+      "LS": {
+        "allowed_with": [
+          "LS",
+          "ZY",
+          "ZZ"
+        ],
+        "min_layers": 2,
+        "max_layers": 4,
+        "four_layer_only_height_mm": 500,
+        "lonely_only": true,
+        "lonely_note": "落单（组内筐数无法自成 2 层整垛）时允许与该垛混装；非落单的 LS 仍按 LS 组内成垛。仍受 hard_height_limit_mm 约束。"
+      }
+    },
+    "pairing": {
+      "ZY": "ZZ",
+      "ZZ": "ZY"
+    },
+    "p_requires_exact_layers": 2,
+    "allow_2_3_layers": true,
+    "max_layers_for_ls_xy_dlls": 4,
+    "zy_zz_pairing": "any_combination_exact_two",
+    "dlls_ls_four_layer_height_mm": 500,
+    "ls_lonely_join_others": true,
+    "stacking_policy": {
+      "mass_inversion_tolerance_pct": 5,
+      "enforce_volume_monotonic": false,
+      "oversize_base_area_ratio": 1.15,
+      "stack_fill_strategy": "fill_first",
+      "_basis": "示例说明：以下开关由示例订单的合成分组结果反推，仅用于演示，不代表任何真实客户规则。示例做法：同规格先配对、P（双层）自成一对、落单件贴最大底面垛、余下同组自行消化。",
+      "_effect": "示例：原引擎对示例单给出 18/20 筐、10 垛、9.80 m2，因三条默认硬判据拒绝了示例配对：重量倒挂零容差、体积不得向上增大、层数平均分配。",
+      "_caveats": [
+        "oversize_base_area_ratio=1.15 放行的每一层都会在 warnings 写 OVERSIZE_BASE_OVERRIDE，顶面承压无书面证据，不得当作可安全出运。",
+        "mass_inversion_tolerance_pct=5 只吸收称重/皮重均摊误差量级，不等于允许任意上重下轻。",
+        "enforce_volume_monotonic=false 不放松底面 100% 支撑：上层底面必须完整落在下层底面内，该检查仍在 _best_orientation_pair 内生效。"
+      ]
+    }
+  },
+  "objectives": [
+    "same_color_preference",
+    "same_color_same_container",
+    "heavy_bottom",
+    "maximize_loaded_packages",
+    "minimize_color_splits"
+  ],
+  "rules": [
+    {
+      "rule_id": "DEMO-REMARKS-SALES",
+      "rule_name": "P（双层）必须恰好双层（任何品类）",
+      "rule_category": "stacking",
+      "priority": 100,
+      "target_entity": "CargoCase",
+      "constraint_type": "HARD",
+      "conditions": {
+        "field": "p_sales_exact_two_layers",
+        "op": "equals",
+        "value": true
+      },
+      "actions": [
+        {
+          "action": "force_stack"
+        },
+        {
+          "action": "set_min_layers",
+          "value": 2
+        },
+        {
+          "action": "set_max_layers",
+          "value": 2
+        },
+        {
+          "action": "set_exact_layers",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "rule_id": "DEMO-FRAGILE",
+      "rule_name": "FRAGILE 禁止堆叠",
+      "rule_category": "stacking",
+      "priority": 200,
+      "target_entity": "CargoCase",
+      "constraint_type": "HARD",
+      "conditions": {
+        "field": "remarks",
+        "op": "contains",
+        "value": "FRAGILE"
+      },
+      "actions": [
+        {
+          "action": "prohibit_stack"
+        }
+      ]
+    },
+    {
+      "rule_id": "DEMO-JS-NO-AUTO",
+      "rule_name": "JS 未确认叠放，默认不自动堆叠",
+      "rule_category": "stacking",
+      "priority": 120,
+      "target_entity": "CargoCase",
+      "constraint_type": "HARD",
+      "conditions": {
+        "field": "case_id",
+        "op": "starts_with",
+        "value": "JS"
+      },
+      "actions": [
+        {
+          "action": "prohibit_stack"
+        }
+      ]
+    },
+    {
+      "rule_id": "DEMO-XY-2-3",
+      "rule_name": "XY 允许 2–3 层，禁止4层",
+      "rule_category": "stacking",
+      "priority": 70,
+      "target_entity": "CargoCase",
+      "constraint_type": "HARD",
+      "conditions": {
+        "field": "case_id",
+        "op": "starts_with",
+        "value": "XY"
+      },
+      "actions": [
+        {
+          "action": "allow_stack"
+        },
+        {
+          "action": "set_min_layers",
+          "value": 2
+        },
+        {
+          "action": "set_max_layers",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "rule_id": "DEMO-DLLS-2-4",
+      "rule_name": "DLLS 允许 2–4 层，仅高度500时四层",
+      "rule_category": "stacking",
+      "priority": 70,
+      "target_entity": "CargoCase",
+      "constraint_type": "HARD",
+      "conditions": {
+        "field": "case_id",
+        "op": "starts_with",
+        "value": "DLLS"
+      },
+      "actions": [
+        {
+          "action": "allow_stack"
+        },
+        {
+          "action": "set_max_layers",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "rule_id": "DEMO-LS-2-4",
+      "rule_name": "LS 允许 2–4 层，仅高度500时四层",
+      "rule_category": "stacking",
+      "priority": 70,
+      "target_entity": "CargoCase",
+      "constraint_type": "HARD",
+      "conditions": {
+        "field": "case_id",
+        "op": "starts_with",
+        "value": "LS"
+      },
+      "actions": [
+        {
+          "action": "allow_stack"
+        },
+        {
+          "action": "set_max_layers",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "rule_id": "DEMO-ZY-EXACT-TWO",
+      "rule_name": "ZY 必须双层，仅 ZY/ZZ 组合",
+      "rule_category": "stacking",
+      "priority": 300,
+      "target_entity": "CargoCase",
+      "constraint_type": "HARD",
+      "conditions": {
+        "field": "case_id",
+        "op": "starts_with",
+        "value": "ZY"
+      },
+      "actions": [
+        {
+          "action": "force_stack"
+        },
+        {
+          "action": "set_min_layers",
+          "value": 2
+        },
+        {
+          "action": "set_max_layers",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "rule_id": "DEMO-ZZ-ZY-DOUBLE",
+      "rule_name": "ZZ 只与 ZY/ZZ 搭配，最多双层",
+      "rule_category": "stacking",
+      "priority": 290,
+      "target_entity": "CargoCase",
+      "constraint_type": "HARD",
+      "conditions": {
+        "field": "case_id",
+        "op": "starts_with",
+        "value": "ZZ"
+      },
+      "actions": [
+        {
+          "action": "allow_stack"
+        },
+        {
+          "action": "set_max_layers",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "rule_id": "DEMO-LS-LONELY",
+      "rule_name": "LS 落单件可与 ZY/ZZ 搭配（示例约定）",
+      "rule_category": "stacking",
+      "priority": 75,
+      "target_entity": "CargoCase",
+      "constraint_type": "HARD",
+      "scope": "lonely_only",
+      "conditions": {
+        "field": "case_id",
+        "op": "starts_with",
+        "value": "LS"
+      },
+      "actions": [
+        {
+          "action": "allow_stack"
+        },
+        {
+          "action": "set_allowed_with",
+          "value": [
+            "LS",
+            "ZY",
+            "ZZ"
+          ]
+        }
+      ],
+      "source": "示例约定：按静态互容矩阵人工登记，仅用于演示"
+    }
+  ],
+  "_change_log": [
+    {
+      "date": "2026-01-15",
+      "by": "示例维护",
+      "change": "LS 落单件允许与 ZY、ZZ 搭配（示例）",
+      "detail": "stack_compatibility 中 LS.allowed_with 增加 ZY/ZZ，ZY/ZZ.allowed_with 增加 LS；新增规则 DEMO-LS-LONELY（scope=lonely_only）。引擎按静态互容矩阵执行，不判别是否落单，适用条件需人工确认。"
+    }
+  ]
+}

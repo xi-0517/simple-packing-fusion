@@ -1,0 +1,41 @@
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.pytest_tmp/
+.venv/
+backend/.venv/
+
+# --- Local runtime data / samples / analysis artifacts (never committed) -----
+.env
+.env.*
+!.env.example
+accounts.json
+backend/accounts.json
+backend/data/
+backend/storage/
+backend/.pytest_tmp/
+*.db
+*.sqlite3
+*.log
+
+# --- Node / frontend --------------------------------------------------------
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite-tmp/
+frontend/playwright-report/
+frontend/test-results/
+frontend/.tsbuildinfo
+*.tsbuildinfo
+
+# --- OS / editors -----------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.route_probe_data/
+e2e-artifacts/
+e2e-results/
+frontend/src/data/
